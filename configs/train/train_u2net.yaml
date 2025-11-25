@@ -1,0 +1,24 @@
+device: "cuda:6"
+num_training_steps: 100000
+num_save_steps: 10000
+dataset_path: data/mask_training_data
+subfolder: QF75              # 指定训练哪个子文件夹（如qf75/qf90等），留空则使用所有子文件夹
+batch_size: 16
+lr: 0.0001
+use_scheduler: cosine
+image_size: 256
+
+# 三阶段训练策略切换点（当前配置：只使用原始图训练）
+stage1_steps: 100000   # Stage1结束步数：设置为总训练步数，全程使用original
+stage2_steps: 100000   # Stage2结束步数：设置为总训练步数，不会触发stage2
+# 说明：这样配置后，整个训练过程只使用original目录的数据
+# 如需分阶段训练，改回：stage1_steps: 500, stage2_steps: 1000
+
+# TensorBoard日志配置
+use_tensorboard: true  # 是否启用TensorBoard
+tb_log_interval: 10    # TensorBoard记录间隔（每N步记录一次）
+
+# 最优模型保存策略
+save_best_model: true           # 是否启用最优模型保存
+best_model_check_interval: 100  # 每N步检查一次是否为最优（避免频繁I/O）
+save_latest_interval: 1000      # 每N步更新latest模型（用于断点续训）

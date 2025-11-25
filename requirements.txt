@@ -1,0 +1,40 @@
+# MaskWM + U2Net独立训练 环境依赖
+# Python 版本要求: 3.8 - 3.10 (推荐 3.9 或 3.10)
+# PyTorch 版本: 2.1.2
+
+# ===== 核心深度学习框架 =====
+# PyTorch - 请根据您的CUDA版本选择合适的安装命令
+# 安装方法见: https://pytorch.org/get-started/locally/
+# 示例（CUDA 11.8）: pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
+# 示例（CUDA 12.1）: pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu121
+# torch==2.1.2
+# torchvision==0.16.2
+
+# ===== Hugging Face生态 =====
+diffusers>=0.21.0        # 扩散模型库
+accelerate>=0.24.0       # 训练加速工具
+transformers>=4.30.0     # Transformer模型 (PyTorch 2.1.x支持最新版)
+
+# ===== 配置管理 =====
+omegaconf>=2.3.0         # 配置文件管理
+
+# ===== 图像处理 =====
+pillow>=9.0.0            # PIL图像库
+opencv-python>=4.5.0     # OpenCV (cv2) - PyTorch 2.1.x可以使用新版
+pycocotools>=2.0.0       # COCO数据集工具
+
+# ===== 深度学习工具库 =====
+lpips                    # 感知损失 (LPIPS)
+kornia>=0.6.0            # 计算机视觉库
+
+# ===== 数据科学基础 =====
+numpy>=1.21.0            # 数值计算 - PyTorch 2.1.x支持numpy 2.x，但1.x也兼容
+scipy                    # 科学计算
+
+# ===== 训练工具 =====
+tqdm                     # 进度条
+tensorboard>=2.10.0      # 训练可视化
+
+# ===== 可选：数据增强 =====
+# albumentations         # 图像增强库（如需要）
+
