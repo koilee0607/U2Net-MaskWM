@@ -444,5 +444,6 @@ class U2NETP(nn.Module):
 
         d0 = self.outconv(torch.cat((d1, d2, d3, d4, d5, d6), 1))
 
-        return d0
+        # 返回所有side outputs用于深度监督（原始U2-Net）
+        return d0, d1, d2, d3, d4, d5, d6
 

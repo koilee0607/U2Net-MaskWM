@@ -164,8 +164,19 @@ def main(args):
             
             # TensorBoard记录（每N步记录一次）
             if tb_writer and num % tb_log_interval == 0:
-                # 记录损失和指标
-                tb_writer.add_scalar('Loss/mask_loss', result["mask_loss"], num)
+                # 记录总损失
+                tb_writer.add_scalar('Loss/total_loss', result["mask_loss"], num)
+                
+                # 记录每个side output的损失（深度监督）
+                tb_writer.add_scalar('Loss/loss0_final', result["loss0"], num)
+                tb_writer.add_scalar('Loss/loss1', result["loss1"], num)
+                tb_writer.add_scalar('Loss/loss2', result["loss2"], num)
+                tb_writer.add_scalar('Loss/loss3', result["loss3"], num)
+                tb_writer.add_scalar('Loss/loss4', result["loss4"], num)
+                tb_writer.add_scalar('Loss/loss5', result["loss5"], num)
+                tb_writer.add_scalar('Loss/loss6', result["loss6"], num)
+                
+                # 记录指标
                 tb_writer.add_scalar('Metrics/mask_pred_acc', result["mask_pred_acc"], num)
                 tb_writer.add_scalar('Metrics/mask_percentage', result["mask_percentage"], num)
                 

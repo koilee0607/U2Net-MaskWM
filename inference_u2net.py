@@ -47,9 +47,10 @@ def main(args):
     # Fuse
     fused = processed_t * mask_gt_t + original_t * (1 - mask_gt_t)
     
-    # 推理
+    # 推理 - 模型返回7个输出，使用d0作为最终预测
     with torch.no_grad():
-        mask_pred = model(fused)
+        d0, d1, d2, d3, d4, d5, d6 = model(fused)
+        mask_pred = torch.sigmoid(d0)  # d0是logits，需要sigmoid
     
     # 计算指标
     iou = calculate_iou(mask_pred, mask_gt_t)
