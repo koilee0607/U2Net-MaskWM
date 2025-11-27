@@ -262,7 +262,17 @@ conda activate your_env  # 或 source venv/bin/activate
 python test_u2net_alignment.py
 
 # 3. 如果测试通过，开始小规模训练
-python train_u2net.py --model_name u2net_aligned_test
+# 方式1：使用默认配置（需先修改num_training_steps）
+python train_u2net.py \
+    --model_name u2net_aligned_test \
+    --config_path configs/train/train_u2net.yaml
+
+# 方式2：创建测试配置（推荐）
+cp configs/train/train_u2net.yaml configs/train/train_u2net_test.yaml
+# 修改 train_u2net_test.yaml: num_training_steps: 1000
+python train_u2net.py \
+    --model_name u2net_aligned_test \
+    --config_path configs/train/train_u2net_test.yaml
 
 # 4. 启动TensorBoard监控
 tensorboard --logdir=checkpoints/u2net_aligned_test

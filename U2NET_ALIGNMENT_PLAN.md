@@ -448,10 +448,13 @@ if __name__ == "__main__":
 
 ```bash
 # 使用少量数据和步数测试新损失函数
+# 建议先创建测试配置文件
+cp configs/train/train_u2net.yaml configs/train/train_u2net_test.yaml
+# 修改 train_u2net_test.yaml: num_training_steps: 100
+
 python train_u2net.py \
     --model_name u2net_test_alignment \
-    --config configs/train/train_u2net.yaml \
-    # 在配置中设置 num_training_steps: 100
+    --config_path configs/train/train_u2net_test.yaml
 ```
 
 ### 3. 对比实验
@@ -560,7 +563,9 @@ git branch
 python test_u2net_alignment.py
 
 # 4. 小规模训练测试
-python train_u2net.py --model_name u2net_aligned_test
+python train_u2net.py \
+    --model_name u2net_aligned_test \
+    --config_path configs/train/train_u2net_test.yaml
 
 # 5. 提交修改
 git add .

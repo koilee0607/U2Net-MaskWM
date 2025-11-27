@@ -42,11 +42,13 @@ def main(args):
     )
     
     # 创建训练器
+    loss_type = config.get('loss_type', 'bce')  # 默认使用纯BCE（原始U2-Net标准）
     trainer = U2NetTrainer(
         device=config.device,
         lr=config.lr,
         num_training_steps=config.num_training_steps,
-        use_scheduler=config.use_scheduler
+        use_scheduler=config.use_scheduler,
+        loss_type=loss_type
     )
     
     print(f"U2-Net parameters: {sum(p.numel() for p in trainer.u2net.parameters()) / 1e6:.1f}M")

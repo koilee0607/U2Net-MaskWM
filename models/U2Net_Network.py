@@ -5,15 +5,34 @@ from diffusers.optimization import get_scheduler
 from .U2Net_Model import U2NETP
 
 
-class BCEIoULoss(nn.Module):
-    """Combined BCE and IoU Loss for U2-Net
+class U2NetBCELoss(nn.Module):
+    """纯BCE损失函数 - 严格对齐原始U2-Net实现
     
-    This is the loss function used in the original U2-Net paper.
-    BCE Loss: pixel-wise binary classification
-    IoU Loss: region-level segmentation quality
+    原始U2-Net论文中使用的损失函数（muti_bce_loss_fusion）
+    只使用Binary Cross-Entropy，不包含IoU Loss
     """
     def __init__(self):
+        super(U2NetBCELoss, self).__init__()
+        self.bce_loss = nn.BCEWithLogitsLoss(reduction='mean')
+    
+    def forward(self, pred, target):
+        """纯BCE损失"""
+        return self.bce_loss(pred, target)
+
+
+class BCEIoULoss(nn.Module):
+    """BCE + IoU 组合损失函数（实验性）
+    
+    注意：这不是原始U2-Net的标准配置！
+    原始U2-Net只使用BCE，IoU通常只作为评估指标。
+    
+    BCE Loss: 像素级二分类
+    IoU Loss: 区域级分割质量
+    """
+    def __init__(self, weight_bce=1.0, weight_iou=1.0):
         super(BCEIoULoss, self).__init__()
+        self.weight_bce = weight_bce
+        self.weight_iou = weight_iou
         
     def bce_loss(self, pred, target):
         """Binary Cross Entropy Loss"""
@@ -31,11 +50,22 @@ class BCEIoULoss(nn.Module):
         """Combined BCE + IoU Loss"""
         bce = self.bce_loss(pred, target)
         iou = self.iou_loss(pred, target)
-        return bce + iou
+        return self.weight_bce * bce + self.weight_iou * iou
 
 
 class U2NetTrainer:
-    def __init__(self, device, lr, num_training_steps, use_scheduler="cosine"):
+    def __init__(self, device, lr, num_training_steps, use_scheduler="cosine", loss_type="bce"):
+        """U2-Net训练器
+        
+        Args:
+            device: 训练设备
+            lr: 学习率
+            num_training_steps: 总训练步数
+            use_scheduler: 学习率调度器类型 ("cosine", "linear", etc.)
+            loss_type: 损失函数类型
+                - "bce": 纯BCE损失（原始U2-Net标准配置）
+                - "bce_iou": BCE+IoU组合损失（实验性）
+        """
         self.device = device
         self.u2net = U2NETP(in_ch=3, out_ch=1).to(device)
         
@@ -52,8 +82,19 @@ class U2NetTrainer:
             )
         self.use_scheduler = use_scheduler
         
-        # 损失函数 - 使用BCE + IoU Loss（原始U2-Net）
-        self.criterion = BCEIoULoss().to(device)
+        # 损失函数选择
+        if loss_type == "bce":
+            # 纯BCE - 原始U2-Net标准配置
+            self.criterion = U2NetBCELoss().to(device)
+            print("📌 使用损失函数: 纯BCE（原始U2-Net标准）")
+        elif loss_type == "bce_iou":
+            # BCE + IoU - 实验性配置
+            self.criterion = BCEIoULoss().to(device)
+            print("📌 使用损失函数: BCE + IoU（实验性）")
+        else:
+            raise ValueError(f"Unknown loss_type: {loss_type}. Choose 'bce' or 'bce_iou'")
+        
+        self.loss_type = loss_type
     
     def train(self, fused_images, masks_gt):
         self.u2net.train()
